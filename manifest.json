@@ -1,24 +1,21 @@
-
 {
-"name": "FITNESS LIFE",
-"short_name": "FITNESS LIFE",
-"description": "Seu dia. Seu ritmo. Sua evolução.",
-"start_url": "./",
-"scope": "./",
-"display": "standalone",
-"orientation": "portrait",
-"background_color": "#0b0b0c",
-"theme_color": "#172b1b",
-"icons": [
-{
-"src": "./assets/LOGO-LIFE.PNG",
-"sizes": "192x192",
-"type": "image/png"
-},
-{
-"src": "./assets/LOGO-LIFE.PNG",
-"sizes": "512x512",
-"type": "image/png"
-}
-]
+  "name": "FITNESS LIFE",
+  "short_name": "FITNESS LIFE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#172b1b",
+  "icons": [
+    {
+      "src": "./assets/LOGO-LIFE.PNG",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/LOGO-LIFE.PNG",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
