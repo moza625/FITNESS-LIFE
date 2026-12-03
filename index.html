@@ -30,15 +30,17 @@ function measureRender(){let el=document.getElementById('mh');if(!el)return;el.i
 function galleryRender(){let el=document.getElementById('pg');if(!el)return;el.innerHTML=db.photos.map(x=>`<div class="recipe"><img src="${x.d}" style="width:100%;height:150px;object-fit:cover"><div>${x.date}<button class="btn secondary" onclick="delPhoto(${x.id})">Excluir</button></div></div>`).join('')||'<p class="muted">Nenhuma foto adicionada.</p>'}function delPhoto(id){db.photos=db.photos.filter(x=>x.id!==id);save();galleryRender()}
 render();
 </script></body></html>
-<!-- TELA DE ENTRADA FITNESS LIFE -->
-<section id="tela-entrada">
 
-  <img src="./assets/LOGO-FITNESS-LIFE.png" alt="Fitness Life">
+<section id="tela-entrada">
+  <img
+    src="./assets/LOGO-FITNESS-LIFE.png"
+    alt="Fitness Life"
+    id="imagem-entrada"
+  >
 
   <button id="botao-entrar" onclick="entrarNoApp()">
     ENTRAR
   </button>
-
 </section>
 
 <style>
@@ -47,10 +49,6 @@ render();
   inset: 0;
   z-index: 99999;
   background: #000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
 }
 
 #imagem-entrada {
@@ -64,18 +62,18 @@ render();
 #botao-entrar {
   position: absolute;
   bottom: 7%;
+  left: 10%;
   z-index: 2;
   width: 80%;
-  max-width: 350px;
   padding: 18px;
   border-radius: 50px;
   border: 2px solid #d4af37;
   background: linear-gradient(135deg, #39ff14, #176b00);
-  color: #fff;
+  color: white;
   font-size: 22px;
   font-weight: bold;
-  box-shadow: 0 0 20px #39ff14;
 }
+
 </style>
 
 <script>
