@@ -96,6 +96,14 @@ function delMeasure(id){db.measures=db.measures.filter(x=>x.id!==id);save();rend
 function galleryRender(){let el=document.getElementById('pg');if(!el)return;el.innerHTML=db.photos.map(x=>`<div class="recipe"><img src="${x.d}" style="width:100%;height:150px;object-fit:cover"><div>${x.date}<button class="btn secondary" onclick="delPhoto(${x.id})">Excluir</button></div></div>`).join('')||'<p class="muted">Nenhuma foto adicionada.</p>'}
 function delPhoto(id){db.photos=db.photos.filter(x=>x.id!==id);save();galleryRender()}
 render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .catch(err => console.error('Falha ao registrar Service Worker:', err));
+  });
+}
 </script>
 </body>
 </html>
+
