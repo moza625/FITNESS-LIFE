@@ -33,9 +33,15 @@ nav button.active,nav button:hover{background:#293b24;color:#b8ed8b}main{min-wid
 .modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:16px;z-index:100000}
 .modal.show{display:flex}.box{background:#152015;border:1px solid #4b6841;border-radius:18px;padding:20px;width:min(600px,100%);max-height:90vh;overflow:auto}
 .foot{text-align:center;color:#71806d;font-size:11px;padding:20px}
-#tela-entrada{position:fixed;inset:0;z-index:99999;background:#000}
+#tela-entrada{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden}
 #imagem-entrada{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
-#botao-entrar{position:absolute;bottom:7%;left:10%;z-index:2;width:80%;padding:18px;border-radius:50px;border:2px solid #d4af37;background:linear-gradient(135deg,#39ff14,#176b00);color:white;font-size:22px;font-weight:bold}
+.hotspot{position:absolute;z-index:3;border:0;background:transparent;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.hotspot:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gear{left:83%;top:6%;width:13%;height:8%}
+.tile{width:29%;height:15%}.r1c1{left:4%;top:40.5%}.r1c2{left:35.5%;top:40.5%}.r1c3{left:67%;top:40.5%}
+.r2c1{left:4%;top:57%}.r2c2{left:35.5%;top:57%}.r2c3{left:67%;top:57%}
+.objective{left:3%;top:73.5%;width:94%;height:13%}
+.bottom{top:89.5%;height:9.5%;width:24%}.bhome{left:1%}.brecipes{left:25%}.bprogress{left:50%}.bprofile{left:75%}
 .tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#293b24;color:#c5edaa;font-size:11px;margin:2px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .foodgroup{margin:12px 0;padding:12px;border:1px solid var(--l);border-radius:12px;background:#101810}
@@ -46,7 +52,12 @@ nav button.active,nav button:hover{background:#293b24;color:#b8ed8b}main{min-wid
 </style>
 </head>
 <body>
-<section id="tela-entrada"><img src="./assets/LOGO-FITNESS-LIFE.png" alt="Fitness Life" id="imagem-entrada"><button id="botao-entrar" onclick="entrarNoApp()">ENTRAR</button></section>
+<section id="tela-entrada" aria-label="Painel inicial FITNESS LIFE"><img src="./assets/LOGO-FITNESS-LIFE.png" alt="Painel inicial Fitness Life" id="imagem-entrada">
+<button class="hotspot gear" aria-label="Configurações" onclick="go('settings')"></button>
+<button class="hotspot tile r1c1" aria-label="Receitas Fitness" onclick="go('recipes')"></button><button class="hotspot tile r1c2" aria-label="Lista de Mercado" onclick="go('market')"></button><button class="hotspot tile r1c3" aria-label="Calculadora de IMC" onclick="go('bmi')"></button>
+<button class="hotspot tile r2c1" aria-label="Galeria de Fotos" onclick="go('gallery')"></button><button class="hotspot tile r2c2" aria-label="Meus Objetivos" onclick="go('profile')"></button><button class="hotspot tile r2c3" aria-label="Meu Progresso" onclick="go('progress')"></button>
+<button class="hotspot objective" aria-label="Editar objetivo" onclick="go('profile')"></button>
+<button class="hotspot bottom bhome" aria-label="Início" onclick="go('home')"></button><button class="hotspot bottom brecipes" aria-label="Receitas" onclick="go('recipes')"></button><button class="hotspot bottom bprogress" aria-label="Progresso" onclick="go('progress')"></button><button class="hotspot bottom bprofile" aria-label="Perfil" onclick="go('profile')"></button></section>
 <header><div class="brand">✦ FITNESS <b>LIFE</b><div class="muted" style="font-size:10px;letter-spacing:1px">NUTRIÇÃO · ROTINA · EVOLUÇÃO</div></div><span class="muted">DEMO</span></header>
 <div class="wrap"><nav id="nav">
 <button class="active" data-p="home">⌂ Início</button><button data-p="profile">◎ Meu perfil</button><button data-p="recipes">♨ Receitas</button><button data-p="market">☑ Lista de mercado</button><button data-p="measures">↗ Medidas semanais</button><button data-p="bmi">◈ Calculadora IMC</button><button data-p="gallery">▧ Galeria pessoal</button>
@@ -88,7 +99,7 @@ const foodGroups={
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(key,JSON.stringify(db))}
 function entrarNoApp(){document.getElementById('tela-entrada').style.display='none'}
-function go(p){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.p===p));render(p)}
+function go(p){document.getElementById('tela-entrada').style.display='none';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.p===p));render(p)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
 function field(n,l,v='',type='text'){return `<div class="field"><label>${l}</label><input name="${n}" type="${type}" value="${esc(v)}"></div>`}
 function select(n,l,v,opts){return `<div class="field"><label>${l}</label><select name="${n}">${opts.map(o=>`<option ${o[0]===v?'selected':''} value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`}
@@ -108,6 +119,9 @@ document.getElementById('mf').onsubmit=e=>{e.preventDefault();let x=Object.fromE
 if(p==='bmi'){m.innerHTML=`<h2>Calculadora de IMC</h2><div class="card"><form id="bf"><div class="formgrid">${field('weight','Peso (kg)',pr.weight,'number')}${field('height','Altura (cm)',pr.height,'number')}</div><button class="btn">Calcular</button></form><div id="br"></div><p class="muted">IMC é uma triagem: não diferencia músculo e gordura nem mostra distribuição da gordura. Não é diagnóstico.</p></div>`;
 document.getElementById('bf').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),w=+f.get('weight'),h=+f.get('height')/100;if(w<=0||h<=0)return;let v=w/(h*h);document.getElementById('br').innerHTML=`<div class="metric">${v.toFixed(1)}</div><p>${bmiClass(v)}</p>`}}
 if(p==='gallery'){m.innerHTML=`<h2>Galeria pessoal</h2><div class="card"><p class="muted">Fotos guardadas localmente neste protótipo. Escolha imagens de até 1 MB.</p><input id="pic" type="file" accept="image/*"><div id="pg" class="recipes" style="margin-top:12px"></div><div class="notice">Na versão comercial, fotos exigem armazenamento protegido e opção de exclusão.</div></div>`;galleryRender();document.getElementById('pic').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(f.size>1e6){alert('Imagem acima de 1 MB.');return}let d=await new Promise(ok=>{let r=new FileReader;r.onload=()=>ok(r.result);r.readAsDataURL(f)});db.photos.push({id:Date.now(),d,date:new Date().toLocaleDateString('pt-BR')});try{save();galleryRender()}catch(err){alert('Armazenamento cheio. Remova algumas fotos e tente novamente.')}}}
+if(p==='progress'){m.innerHTML=`<h2>Meu progresso</h2><div class="grid"><div class="card s4">Peso atual<div class="metric">${esc(last.weight||pr.weight||'—')} kg</div></div><div class="card s4">IMC<div class="metric">${bmi()}</div></div><div class="card s4">Registros<div class="metric">${db.measures.length}</div></div></div><div class="card" style="margin-top:12px"><h3>Evolução das medidas</h3><p class="muted">Registre suas medidas semanalmente para acompanhar as mudanças.</p><button class="btn" onclick="go('measures')">Registrar medidas</button><div id="mh"></div></div>`;measureRender()}
+if(p==='settings'){m.innerHTML=`<h2>Configurações</h2><div class="card"><h3>Preferências do aplicativo</h3><p class="muted">Configure seus dados e objetivo para organizar as sugestões de receitas.</p><button class="btn" onclick="go('profile')">Configurar meu perfil</button><hr style="border-color:var(--l);margin:18px 0"><button class="btn secondary" onclick="exportData()">Fazer backup dos meus dados</button><button class="btn secondary" onclick="importData()">Restaurar backup</button><p class="muted">Seus dados deste protótipo ficam armazenados neste navegador.</p></div>`}
+
 }
 function setRecipeFilter(v){window.recipeFilter=v;fillRecipes()}
 function fillRecipes(){let rg=document.getElementById('rg');if(!rg)return;let q=(document.getElementById('q')?.value||'').toLowerCase(),base=(window.recipeFilter==='todas'||chosenGoal()==='manter')?recipes:suggestedRecipes();rg.innerHTML=base.filter(r=>(r.n+' '+r.c+' '+r.i.join(' ')).toLowerCase().includes(q)).map(r=>`<article class="recipe"><div class="photo">${r.e}</div><div><span class="muted">${r.c} · ${r.t}</span><h3>${esc(r.n)}</h3><span class="tag">${r.goal==='ganhar'?'Ganho de massa':'Redução de gordura'}</span><button class="btn secondary" onclick="recipe(${r.id})">Ver preparo</button></div></article>`).join('')||'<p class="muted">Nenhuma receita encontrada.</p>';document.getElementById('q').oninput=fillRecipes}
@@ -125,6 +139,8 @@ function measureRender(){let el=document.getElementById('mh');if(!el)return;el.i
 function delMeasure(id){db.measures=db.measures.filter(x=>x.id!==id);save();render('measures')}
 function galleryRender(){let el=document.getElementById('pg');if(!el)return;el.innerHTML=db.photos.map(x=>`<div class="recipe"><img src="${x.d}" style="width:100%;height:150px;object-fit:cover"><div>${esc(x.date)}<button class="btn secondary" onclick="delPhoto(${x.id})">Excluir</button></div></div>`).join('')||'<p class="muted">Nenhuma foto adicionada.</p>'}
 function delPhoto(id){db.photos=db.photos.filter(x=>x.id!==id);save();galleryRender()}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitness-life-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(){const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=()=>{const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);db={profile:d.profile||{},measures:d.measures||[],market:d.market||[],photos:d.photos||[]};save();alert('Backup restaurado.');render('home')}catch(e){alert('Arquivo de backup inválido.')}};r.readAsText(f)};input.click()}
 render();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.error('Falha ao registrar Service Worker:',err)))}
 </script>
