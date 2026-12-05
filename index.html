@@ -145,6 +145,417 @@ function delPhoto(id){db.photos=db.photos.filter(x=>x.id!==id);save();galleryRen
 function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitness-life-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(){const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=()=>{const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);db={profile:d.profile||{},measures:d.measures||[],market:d.market||[],photos:d.photos||[]};save();alert('Backup restaurado.');render('home')}catch(e){alert('Arquivo de backup inválido.')}};r.readAsText(f)};input.click()}
 render();
+  /* ==================================
+   FITNESS LIFE - NOVOS MÓDULOS
+================================== */
+
+db.trainingLevel = db.trainingLevel || 'intermediario';
+
+const diasFL = [
+  'Domingo','Segunda-feira','Terça-feira',
+  'Quarta-feira','Quinta-feira','Sexta-feira','Sábado'
+];
+
+const treinosFL = {
+  A: {
+    nome:'Treino A - Corpo inteiro',
+    foco:'Pernas, peito, costas e abdômen',
+    exercicios:[
+      ['Agachamento livre ou cadeira','10 a 12'],
+      ['Flexão de braço adaptada','8 a 12'],
+      ['Remada com halteres ou elástico','10 a 12'],
+      ['Elevação de quadril','12 a 15'],
+      ['Prancha','20 a 40 segundos']
+    ]
+  },
+  B: {
+    nome:'Treino B - Corpo inteiro',
+    foco:'Posterior, ombros, costas e abdômen',
+    exercicios:[
+      ['Levantamento terra com halteres leve','10 a 12'],
+      ['Desenvolvimento de ombros','10 a 12'],
+      ['Puxada ou remada','10 a 12'],
+      ['Afundo com apoio','8 a 10 por perna'],
+      ['Dead bug','10 por lado']
+    ]
+  },
+  C: {
+    nome:'Treino C - Corpo inteiro',
+    foco:'Pernas, peito, costas e estabilidade',
+    exercicios:[
+      ['Leg press ou agachamento','10 a 12'],
+      ['Supino máquina ou flexão adaptada','10 a 12'],
+      ['Remada sentada','10 a 12'],
+      ['Elevação de quadril','12 a 15'],
+      ['Prancha lateral','20 a 30 segundos por lado']
+    ]
+  }
+};
+
+const agendaFL = [
+  {dia:1,tipo:'forca',treino:'A',nome:'Treino A - Corpo inteiro'},
+  {dia:2,tipo:'cardio',nome:'Cardio moderado'},
+  {dia:3,tipo:'forca',treino:'B',nome:'Treino B - Corpo inteiro'},
+  {dia:4,tipo:'recuperacao',nome:'Recuperação ativa'},
+  {dia:5,tipo:'forca',treino:'C',nome:'Treino C - Corpo inteiro'},
+  {dia:6,tipo:'cardio',nome:'Cardio + mobilidade'},
+  {dia:0,tipo:'descanso',nome:'Descanso'}
+];
+
+function cardioFL(){
+  const p=db.profile;
+  const atividade=p.activity||'baixa';
+  const idade=Number(p.age)||0;
+
+  let minutos=atividade==='alta'?30:
+              atividade==='moderada'?25:
+              atividade==='leve'?20:15;
+
+  if(idade>=55) minutos=Math.min(minutos,25);
+
+  let modalidade=atividade==='baixa' || idade>=55
+    ?'Caminhada confortável, bicicleta leve ou atividade de baixo impacto'
+    :'Caminhada acelerada, bicicleta, elíptico ou escada conforme tolerância';
+
+  let frequencia=atividade==='baixa'
+    ?'Comece com 3 dias por semana e aumente gradualmente.'
+    :'Busque distribuir o cardio em 3 a 5 dias da semana.';
+
+  return {
+    minutos,
+    modalidade,
+    frequencia,
+    intensidade:'Moderada: você deve conseguir conversar, mas perceber que está se exercitando.'
+  };
+}
+
+function nivelFL(){
+  return db.trainingLevel||'intermediario';
+}
+
+function seriesFL(){
+  const n=nivelFL();
+  return n==='iniciante'?2:n==='avancado'?4:3;
+}
+
+function setTrainingLevel(n){
+  db.trainingLevel=n;
+  save();
+  render('workouts');
+}
+
+function treinoCardFL(codigo){
+  const t=treinosFL[codigo];
+  const series=seriesFL();
+
+  return `
+  <div class="card" style="margin-bottom:12px">
+    <h3>${t.nome}</h3>
+    <p class="muted">${t.foco}</p>
+    <span class="tag">${series} séries por exercício</span>
+    ${t.exercicios.map(e=>`
+      <div class="row">
+        <div><b>${e[0]}</b><br>
+        <small class="muted">${series} x ${e[1]} repetições</small></div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function renderTreinosFL(){
+  const m=document.getElementById('main');
+  const c=cardioFL();
+
+  m.innerHTML=`
+  <h2>🏋 Treinos inteligentes</h2>
+  <p class="muted">Treinos básicos, organizados por nível de intensidade.</p>
+
+  <div class="card">
+    <h3>Escolha seu nível</h3>
+    <div class="actions">
+      <button class="btn ${nivelFL()==='iniciante'?'':'secondary'}"
+      onclick="setTrainingLevel('iniciante')">Iniciante</button>
+
+      <button class="btn ${nivelFL()==='intermediario'?'':'secondary'}"
+      onclick="setTrainingLevel('intermediario')">Intermediário</button>
+
+      <button class="btn ${nivelFL()==='avancado'?'':'secondary'}"
+      onclick="setTrainingLevel('avancado')">Avançado</button>
+    </div>
+    <p class="muted">O nível altera o número de séries. Priorize a execução correta, a recuperação e a progressão gradual.</p>
+  </div>
+
+  <div class="grid">
+    ${treinoCardFL('A')}
+    ${treinoCardFL('B')}
+    ${treinoCardFL('C')}
+  </div>
+
+  <div class="card">
+    <h3>❤️ Cardio recomendado para seu perfil</h3>
+    <p><b>${c.minutos} minutos por sessão</b></p>
+    <p>${c.modalidade}</p>
+    <p>${c.frequencia}</p>
+    <p class="muted">${c.intensidade}</p>
+  </div>
+
+  <div class="notice">
+    Os treinos são modelos gerais. Ajuste cargas e exercícios à sua capacidade. Interrompa se sentir dor, tontura ou falta de ar incomum. Se tiver limitações ou condições de saúde, procure orientação profissional.
+  </div>`;
+}
+
+function renderAgendaFL(){
+  const m=document.getElementById('main');
+  const hoje=new Date().getDay();
+  const atual=agendaFL.find(x=>x.dia===hoje);
+  const c=cardioFL();
+
+  let detalhe='';
+  if(atual.tipo==='forca'){
+    detalhe=treinoCardFL(atual.treino);
+  }else if(atual.tipo==='cardio'){
+    detalhe=`
+    <div class="card">
+      <h3>❤️ Cardio do dia</h3>
+      <p>${c.modalidade}</p>
+      <div class="metric">${c.minutos} min</div>
+      <p class="muted">${c.intensidade}</p>
+    </div>`;
+  }else if(atual.tipo==='recuperacao'){
+    detalhe=`
+    <div class="card">
+      <h3>🌿 Recuperação ativa</h3>
+      <p>Caminhada leve, alongamentos confortáveis e mobilidade.</p>
+      <p class="muted">Evite transformar o dia de recuperação em outro treino intenso.</p>
+    </div>`;
+  }else{
+    detalhe=`
+    <div class="card">
+      <h3>😌 Dia de descanso</h3>
+      <p>Priorize sono, hidratação e recuperação muscular.</p>
+    </div>`;
+  }
+
+  m.innerHTML=`
+  <h2>📅 Agenda semanal</h2>
+  <div class="hero">
+    <div class="muted">HOJE É ${diasFL[hoje].toUpperCase()}</div>
+    <h1>${atual.nome}</h1>
+    <p>${new Date().toLocaleDateString('pt-BR',{
+      day:'2-digit',month:'long',year:'numeric'
+    })}</p>
+    <span class="tag">Treino previsto para hoje</span>
+  </div>
+
+  <div style="margin-top:14px">${detalhe}</div>
+
+  <h3>Programação da semana</h3>
+  <div class="card">
+    ${agendaFL.slice().sort((a,b)=>
+      ((a.dia-hoje+7)%7)-((b.dia-hoje+7)%7)
+    ).map(x=>`
+      <div class="row" style="${x.dia===hoje?'background:#293b24;border-radius:10px':''}">
+        <div>
+          <b>${diasFL[x.dia]} ${x.dia===hoje?'· HOJE':''}</b><br>
+          <small class="muted">${x.nome}</small>
+        </div>
+        <span class="tag">${
+          x.tipo==='forca'?'Força':
+          x.tipo==='cardio'?'Cardio':
+          x.tipo==='descanso'?'Descanso':'Leve'
+        }</span>
+      </div>
+    `).join('')}
+  </div>
+
+  <div class="actions">
+    <button class="btn" onclick="go('workouts')">Ver treinos</button>
+    <button class="btn secondary" onclick="go('profile')">Meu perfil</button>
+  </div>`;
+}
+
+function recomendacoesBMI_FL(v){
+  const p=db.profile;
+  const objetivo=p.goal||'saude';
+  const c=cardioFL();
+
+  let alimentacao='Monte refeições variadas com proteínas, vegetais, frutas, carboidratos e fontes de gorduras boas.';
+
+  if(objetivo==='emagrecer'){
+    alimentacao='Priorize alimentos pouco processados, proteínas em cada refeição, vegetais, frutas e porções adequadas. Evite dietas muito restritivas.';
+  }else if(objetivo==='ganhar'){
+    alimentacao='Inclua proteínas, carboidratos e gorduras boas ao longo do dia. Uma alimentação suficiente e o treino de força ajudam a apoiar o ganho de massa.';
+  }else if(objetivo==='manter'){
+    alimentacao='Mantenha refeições equilibradas, variedade de alimentos e regularidade nos horários.';
+  }
+
+  return `
+  <div class="grid">
+    <div class="card s12">
+      <h3>🏋 Indicação de treino</h3>
+      <p>Treino de força de corpo inteiro, adaptado ao seu nível ${nivelFL()}.</p>
+      <button class="btn secondary" onclick="go('workouts')">Ver treinos</button>
+    </div>
+
+    <div class="card s6">
+      <h3>❤️ Cardio recomendado</h3>
+      <p>${c.modalidade}</p>
+      <b>${c.minutos} minutos por sessão</b>
+      <p class="muted">${c.frequencia}</p>
+    </div>
+
+    <div class="card s6">
+      <h3>🥗 Alimentação</h3>
+      <p>${alimentacao}</p>
+      <button class="btn secondary" onclick="go('recipes')">Ver receitas</button>
+    </div>
+  </div>
+  <div class="notice">
+    O IMC é uma ferramenta de triagem para adultos. Não diferencia massa muscular de gordura e não deve ser usado sozinho para definir treino, dieta ou diagnóstico. As recomendações acima também consideram seu perfil e objetivo.
+  </div>`;
+}
+
+function renderBMI_FL(){
+  const m=document.getElementById('main');
+  const p=db.profile;
+
+  m.innerHTML=`
+  <h2>◈ Calculadora de IMC</h2>
+  <div class="card">
+    <form id="bf2">
+      <div class="formgrid">
+        ${field('weight','Peso (kg)',p.weight||'','number')}
+        ${field('height','Altura (cm)',p.height||'','number')}
+      </div>
+      <button class="btn">Calcular meu IMC</button>
+    </form>
+    <div id="resultadoBMI"></div>
+  </div>`;
+
+  document.getElementById('bf2').onsubmit=e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    const w=Number(f.get('weight'));
+    const h=Number(f.get('height'))/100;
+
+    if(!w||!h||w<=0||h<=0){
+      alert('Informe peso e altura válidos.');
+      return;
+    }
+
+    const v=w/(h*h);
+    const classe=bmiClass(v);
+
+    document.getElementById('resultadoBMI').innerHTML=`
+      <div class="hero" style="margin-top:14px">
+        <div class="muted">SEU RESULTADO</div>
+        <div class="metric">${v.toFixed(1)}</div>
+        <h2>${classe}</h2>
+      </div>
+      ${recomendacoesBMI_FL(v)}
+    `;
+
+    p.weight=String(w);
+    p.height=String(h*100);
+    save();
+  };
+
+  if(p.weight&&p.height){
+    document.getElementById('bf2').requestSubmit();
+  }
+}
+
+function renderEvolucaoFL(){
+  const m=document.getElementById('main');
+  const lista=db.measures.slice().sort((a,b)=>
+    String(a.date).localeCompare(String(b.date))
+  );
+  const atual=lista.at(-1);
+  const anterior=lista.at(-2);
+
+  let mensagem='Cada registro é um passo no acompanhamento. Continue com constância!';
+  let comparacao='Registre pelo menos duas semanas para comparar sua evolução.';
+
+  if(atual&&anterior){
+    const difPeso=Number(atual.weight)-Number(anterior.weight);
+    const difCintura=Number(atual.waist)-Number(anterior.waist);
+
+    let pontos=[];
+
+    if(atual.waist&&anterior.waist){
+      pontos.push(`Cintura: ${difCintura>0?'+':''}${difCintura.toFixed(1)} cm`);
+    }
+
+    if(atual.weight&&anterior.weight){
+      pontos.push(`Peso: ${difPeso>0?'+':''}${difPeso.toFixed(1)} kg`);
+    }
+
+    comparacao=pontos.join(' · ')||'Ainda faltam medidas para comparar.';
+
+    if(difCintura<0){
+      mensagem='🎉 Parabéns! Sua medida de cintura diminuiu. Reconheça esse progresso e continue com consistência!';
+    }else if(db.profile.goal==='ganhar'&&difPeso>0){
+      mensagem='💪 Seu peso aumentou. Acompanhe também força, medidas e recuperação para avaliar o progresso.';
+    }else if(db.profile.goal==='emagrecer'&&difPeso<0){
+      mensagem='👏 Seu peso diminuiu. Valorize a constância e acompanhe também a cintura e a força.';
+    }else if(difPeso===0&&difCintura===0){
+      mensagem='🌱 Manter medidas também pode fazer parte do processo. Continue acompanhando!';
+    }else{
+      mensagem='💚 Continue firme! A evolução corporal não acontece em linha reta. Observe o conjunto das medidas.';
+    }
+  }
+
+  m.innerHTML=`
+  <h2>↗ Minha evolução</h2>
+  <div class="hero">
+    <div class="muted">ACOMPANHAMENTO PESSOAL</div>
+    <h2>${mensagem}</h2>
+    <p>${comparacao}</p>
+  </div>
+
+  <div class="grid">
+    <div class="card s4">
+      <div class="muted">Peso atual</div>
+      <div class="metric">${esc(atual?.weight||db.profile.weight||'—')} kg</div>
+    </div>
+    <div class="card s4">
+      <div class="muted">Cintura atual</div>
+      <div class="metric">${esc(atual?.waist||'—')} cm</div>
+    </div>
+    <div class="card s4">
+      <div class="muted">Registros</div>
+      <div class="metric">${lista.length}</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Histórico de medidas</h3>
+    ${lista.slice().reverse().map(x=>`
+      <div class="row">
+        <div>
+          <b>${esc(x.date)}</b><br>
+          <small class="muted">
+            Peso: ${esc(x.weight||'—')} kg ·
+            Cintura: ${esc(x.waist||'—')} cm ·
+            Peito: ${esc(x.chest||'—')} cm
+          </small>
+        </div>
+      </div>
+    `).join('')||'<p class="muted">Nenhum registro ainda.</p>'}
+    <button class="btn" onclick="go('measures')">Registrar novas medidas</button>
+  </div>`;
+}
+
+/* Integração com o menu já existente */
+const renderOriginalFL=render;
+
+render=function(p='home'){
+  if(p==='workouts')return renderTreinosFL();
+  if(p==='schedule')return renderAgendaFL();
+  if(p==='bmi')return renderBMI_FL();
+  if(p==='progress')return renderEvolucaoFL();
+  return renderOriginalFL(p);
+};
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.error('Falha ao registrar Service Worker:',err)))}
 </script>
 </body>
